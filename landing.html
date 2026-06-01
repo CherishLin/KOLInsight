@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOL Insight —— 面向新人博主的小红书内容深度分析平台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #F2EDE4;
+    --bg-card:   #FAF7F2;
+    --bg-warm:   #F8F3EC;
+    --red:       #8B1A2B;
+    --red-light: #B5303F;
+    --red-muted: #C9818A;
+    --red-subtle:rgba(139, 26, 43, 0.06);
+    --ink:       #2C1A1A;
+    --ink-sub:   #6B4F4F;
+    --ink-faint: #9B8585;
+    --border:    #D9CFC4;
+    --tag-bg:    #EDE3D8;
+    --paper-line:rgba(139, 26, 43, .12);
+    --slide-shadow: 0 24px 70px rgba(44,26,26,.075);
+    --card-radius: 16px;
+    --inner-radius: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Noto Serif SC", "STSong", "SimSun", serif;
+    background:
+      linear-gradient(180deg, rgba(250,247,242,.36), rgba(242,237,228,0) 24rem),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── 顶栏（与 index.html 一致） ── */
+  header.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 48px;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    background: rgba(242, 237, 228, .82);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  header.navbar .logo {
+    font-family: "Georgia", serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: -0.5px;
+  }
+  header.navbar .logo span {
+    font-weight: 400;
+    font-style: italic;
+    opacity: 0.7;
+  }
+  header.navbar .nav-links {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  header.navbar .nav-links a {
+    color: var(--ink-sub);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 1px;
+    transition: color .25s;
+  }
+  header.navbar .nav-links a:hover { color: var(--red); }
+  header.navbar .nav-cta {
+    background: var(--red);
+    color: #FAF7F2 !important;
+    padding: 10px 22px;
+    border-radius: 99px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    transition: all .25s;
+  }
+  header.navbar .nav-cta:hover {
+    background: var(--red-light);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(139,26,43,.22);
+  }
+
+  /* ── 主体容器 ── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── 通用 Section Header ── */
+  .section-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--red);
+    margin-bottom: 18px;
+  }
+  .section-tag::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--red);
+  }
+  .section-num {
+    font-family: Georgia, serif;
+    font-size: 13px;
+    color: var(--red);
+    letter-spacing: 1px;
+  }
+  .section-title {
+    font-family: "Noto Serif SC", Georgia, serif;
+    font-size: clamp(34px, 4.4vw, 56px);
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    margin-bottom: 18px;
+  }
+  .section-title em {
+    font-style: italic;
+    font-family: Georgia, serif;
+    font-weight: 400;
+    color: var(--red);
+  }
+  .section-lead {
+    font-size: 16px;
+    color: var(--ink-sub);
+    line-height: 1.85;
+    max-width: 720px;
+  }
+
+  /* ── Hero 区 ── */
+  .hero {
+    min-height: 88vh;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 56px;
+    align-items: center;
+    padding: 80px 0 100px;
+    position: relative;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--red-muted), transparent 70%);
+    opacity: .4;
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 99px;
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--ink-sub);
+    margin-bottom: 28px;
+  }
+  .hero-kicker::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    background: #2A5C3A;
+    border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: .45; }
+  }
+
+  .hero-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(56px, 8vw, 104px);
+    font-weight: 900;
+    color: var(--red);
+    line-height: .95;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+  }
+  .hero-title em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .hero-subtitle-cn {
+    font-family: "Noto Serif SC", serif;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 22px;
+    line-height: 1.4;
+  }
+  .hero-divider {
+    width: 80px;
+    height: 3px;
+    background: var(--red-muted);
+    margin-bottom: 28px;
+    border-radius: 2px;
+  }
+  .hero-desc {
+    font-size: 16px;
+    color: var(--ink-sub);
+    line-height: 1.85;
+    max-width: 540px;
+    margin-bottom: 40px;
+  }
+  .hero-cta-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--red);
+    color: #FAF7F2;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 99px;
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all .25s;
+  }
+  .btn-primary:hover {
+    background: var(--red-light);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(139,26,43,.28);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    padding: 14px 28px;
+    border-radius: 99px;
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all .25s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* ── Hero 右侧 Bento 预览 ── */
+  .hero-visual {
+    position: relative;
+  }
+  .hero-bento {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 100px);
+    gap: 10px;
+  }
+  .hb-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(44,26,26,.03);
+    transition: transform .35s ease, box-shadow .35s ease;
+  }
+  .hb-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(44,26,26,.08);
+  }
+  .hb-card.large { grid-row: span 2; grid-column: span 1; }
+  .hb-card.wide  { grid-column: span 2; }
+  .hb-card.tall  { grid-row: span 2; }
+  .hb-label {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--red);
+  }
+  .hb-num {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+  }
+  .hb-text {
+    font-size: 11px;
+    color: var(--ink-sub);
+    line-height: 1.5;
+  }
+  .hb-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .hb-tag {
+    background: var(--tag-bg);
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-size: 10px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+
+  /* ── 通用 Section ── */
+  section.block {
+    padding: 110px 0;
+    position: relative;
+  }
+  section.block + section.block {
+    border-top: 1px solid var(--border);
+  }
+  .block-head {
+    margin-bottom: 64px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: end;
+  }
+  .block-head-stacked {
+    margin-bottom: 56px;
+  }
+
+  /* ── 01 项目概述 - 三栏卡片 ── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .ov-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all .35s ease;
+    min-height: 360px;
+    display: flex;
+    flex-direction: column;
+  }
+  .ov-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--red), var(--red-light));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .5s cubic-bezier(.16,1,.3,1);
+  }
+  .ov-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 24px 56px rgba(44,26,26,.08);
+  }
+  .ov-card:hover::before { transform: scaleX(1); }
+  .ov-card .ov-num {
+    font-family: Georgia, serif;
+    font-size: 14px;
+    color: var(--red);
+    letter-spacing: 2px;
+    margin-bottom: 24px;
+  }
+  .ov-card .ov-title {
+    font-family: "Noto Serif SC", serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 16px;
+  }
+  .ov-card .ov-body {
+    font-size: 14px;
+    color: var(--ink-sub);
+    line-height: 1.9;
+    flex: 1;
+  }
+  .ov-card .ov-watermark {
+    position: absolute;
+    right: -20px;
+    bottom: -30px;
+    font-family: Georgia, serif;
+    font-size: 140px;
+    font-weight: 900;
+    color: rgba(139, 26, 43, .04);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* ── 02 竞品分析 - 对照表 ── */
+  .compete-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .compete-col {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 32px;
+    position: relative;
+  }
+  .compete-col.theirs {
+    background: var(--bg-warm);
+  }
+  .compete-col.ours {
+    background: linear-gradient(180deg, var(--bg-card) 0%, #FDF8F3 100%);
+    border-color: var(--red-muted);
+  }
+  .compete-col-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .compete-col-label {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--ink-sub);
+  }
+  .compete-col.ours .compete-col-label { color: var(--red); }
+  .compete-col-title {
+    font-family: "Noto Serif SC", serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  .compete-col-tag {
+    font-family: Georgia, serif;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--ink-faint);
+  }
+  .compete-col.ours .compete-col-tag {
+    color: var(--red);
+  }
+  .compete-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .compete-item {
+    padding: 16px 0;
+    border-bottom: 1px dashed var(--border);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .compete-item:last-child { border-bottom: none; }
+  .compete-item .ci-num {
+    font-family: Georgia, serif;
+    font-size: 13px;
+    color: var(--red);
+    font-weight: 700;
+    padding-top: 1px;
+    flex-shrink: 0;
+  }
+  .compete-item .ci-text {
+    font-size: 14px;
+    color: var(--ink-sub);
+    line-height: 1.75;
+  }
+  .compete-item .ci-text strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  /* ── 03 业务流程 - 7步纵向流 ── */
+  .flow-block {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 48px;
+    margin-bottom: 32px;
+    box-shadow: var(--slide-shadow);
+  }
+  .flow-block-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 36px;
+  }
+  .flow-block-title .fbt-num {
+    font-family: Georgia, serif;
+    font-size: 13px;
+    color: var(--red);
+    letter-spacing: 2px;
+  }
+  .flow-block-title .fbt-text {
+    font-family: "Noto Serif SC", serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .flow-block-title .fbt-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+  .flow-steps {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0;
+    position: relative;
+  }
+  .flow-step {
+    position: relative;
+    padding: 20px 12px 12px;
+    text-align: center;
+  }
+  .flow-step::before {
+    content: "";
+    position: absolute;
+    top: 32px;
+    left: 50%;
+    right: -50%;
+    height: 1px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .flow-step:last-child::before { display: none; }
+  .flow-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg-card);
+    border: 2px solid var(--red-muted);
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--red);
+    font-family: Georgia, serif;
+    font-size: 12px;
+    font-weight: 700;
+    position: relative;
+    z-index: 1;
+  }
+  .flow-step:hover .flow-dot {
+    background: var(--red);
+    color: #fff;
+    transform: scale(1.1);
+    transition: all .3s;
+  }
+  .flow-step-title {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .flow-step-desc {
+    font-size: 11px;
+    color: var(--ink-sub);
+    line-height: 1.55;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+
+  /* ── 模块 Bento Grid ── */
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+  .mod-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 32px;
+    transition: all .35s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .mod-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 42px rgba(44,26,26,.08);
+  }
+  .mod-card.collect     { grid-column: span 7; min-height: 260px; }
+  .mod-card.analyze     { grid-column: span 5; min-height: 260px; background: linear-gradient(135deg, var(--bg-card) 0%, #FFF9F5 100%); }
+  .mod-card.template    { grid-column: span 5; min-height: 320px; }
+  .mod-card.evaluate    { grid-column: span 7; min-height: 320px; background: linear-gradient(180deg, var(--bg-card) 0%, #F8F5F0 100%); }
+  .mod-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .mod-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--red-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+  }
+  .mod-label {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--red);
+    margin-top: 8px;
+  }
+  .mod-title {
+    font-family: "Noto Serif SC", serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+  .mod-desc {
+    font-size: 14px;
+    color: var(--ink-sub);
+    line-height: 1.85;
+    margin-bottom: 18px;
+  }
+  .mod-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .mod-tag {
+    background: #fff;
+    border: 1px solid var(--border);
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-size: 11px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .mod-card:hover .mod-tag {
+    border-color: var(--red-muted);
+  }
+  .report-blocks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .report-block {
+    background: rgba(255,255,255,.5);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .rb-num {
+    font-family: Georgia, serif;
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .rb-title {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .rb-text {
+    font-size: 11px;
+    color: var(--ink-sub);
+    line-height: 1.55;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+
+  /* ── 04 评测体系 ── */
+  .eval-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+  }
+  .eval-col {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 36px;
+    position: relative;
+    overflow: hidden;
+  }
+  .eval-col.internal {
+    background: linear-gradient(180deg, var(--bg-card) 0%, #FDF8F3 100%);
+  }
+  .eval-col.external {
+    background: var(--bg-warm);
+  }
+  .eval-col::after {
+    content: attr(data-watermark);
+    position: absolute;
+    right: -10px;
+    bottom: -30px;
+    font-family: Georgia, serif;
+    font-size: 110px;
+    font-weight: 900;
+    color: rgba(139, 26, 43, .04);
+    line-height: 1;
+    pointer-events: none;
+    letter-spacing: -2px;
+  }
+  .eval-col-head {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .eval-kicker {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--red);
+    margin-bottom: 10px;
+  }
+  .eval-title {
+    font-family: "Noto Serif SC", serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .eval-sub {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+  .eval-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .eval-item {
+    padding: 18px 0;
+    border-bottom: 1px dashed var(--border);
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .eval-item:last-child { border-bottom: none; }
+  .eval-item-num {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+    padding-top: 2px;
+  }
+  .eval-item-title {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .eval-item-text {
+    font-size: 13px;
+    color: var(--ink-sub);
+    line-height: 1.7;
+  }
+
+  /* ── 05 结尾 / CTA ── */
+  .closing {
+    background: var(--red);
+    color: #FAF7F2;
+    padding: 110px 48px;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    margin-top: 0;
+  }
+  .closing::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 30% 50%, rgba(255,255,255,.06) 0%, transparent 50%);
+  }
+  .closing::after {
+    content: "KOL · INSIGHT";
+    position: absolute;
+    bottom: -40px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: Georgia, serif;
+    font-size: 200px;
+    font-weight: 900;
+    color: rgba(255,255,255,.04);
+    letter-spacing: -4px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .closing-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+  .closing-tag {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,.6);
+    margin-bottom: 24px;
+    display: inline-block;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,.3);
+  }
+  .closing-title {
+    font-family: "Noto Serif SC", Georgia, serif;
+    font-size: clamp(34px, 4.4vw, 54px);
+    font-weight: 900;
+    line-height: 1.25;
+    margin-bottom: 28px;
+    letter-spacing: -0.5px;
+  }
+  .closing-title em {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    color: rgba(255,255,255,.78);
+  }
+  .closing-body {
+    font-size: 16px;
+    line-height: 1.95;
+    color: rgba(255,255,255,.82);
+    margin-bottom: 44px;
+  }
+  .btn-light {
+    background: #FAF7F2;
+    color: var(--red);
+    border: none;
+    padding: 16px 36px;
+    border-radius: 99px;
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    transition: all .3s ease;
+    font-weight: 700;
+  }
+  .btn-light:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 38px rgba(0,0,0,.22);
+  }
+
+  /* ── Footer ── */
+  footer.footer {
+    padding: 48px 24px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+  .footer-logo {
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--red);
+  }
+  .footer-logo span {
+    font-style: italic;
+    font-weight: 400;
+    opacity: .7;
+  }
+  .footer-text {
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 12px;
+    color: var(--ink-sub);
+    letter-spacing: 1px;
+  }
+
+  /* ── 滚动动画 ── */
+  .scroll-reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity .85s cubic-bezier(.16,1,.3,1),
+      transform .85s cubic-bezier(.16,1,.3,1);
+    transition-delay: var(--scroll-delay, 0ms);
+  }
+  .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── 响应式 ── */
+  @media (max-width: 1100px) {
+    .hero { grid-template-columns: 1fr; gap: 40px; padding: 60px 0 70px; }
+    .hero-visual { display: none; }
+    .block-head { grid-template-columns: 1fr; gap: 20px; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .compete-wrap { grid-template-columns: 1fr; }
+    .flow-steps { grid-template-columns: repeat(4, 1fr); gap: 8px 6px; }
+    .flow-step::before { display: none; }
+    .module-grid { grid-template-columns: 1fr; }
+    .mod-card.collect, .mod-card.analyze, .mod-card.template, .mod-card.evaluate {
+      grid-column: 1 / -1;
+    }
+    .eval-wrap { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 720px) {
+    header.navbar { padding: 14px 20px; }
+    header.navbar .nav-links a:not(.nav-cta) { display: none; }
+    main { padding: 0 18px; }
+    section.block { padding: 80px 0; }
+    .flow-block { padding: 28px 20px; }
+    .flow-steps { grid-template-columns: repeat(2, 1fr); }
+    .closing { padding: 80px 20px; }
+    .ov-card { padding: 28px 22px; min-height: auto; }
+    .eval-col, .compete-col { padding: 24px; }
+    .report-blocks { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── 顶栏 ── -->
+<header class="navbar">
+  <div class="logo">KOL <span>Insight</span></div>
+  <nav class="nav-links">
+    <a href="#overview">项目概述</a>
+    <a href="#compete">竞品分析</a>
+    <a href="#framework">实现框架</a>
+    <a href="#evaluation">评测体系</a>
+    <a href="index.html" class="nav-cta">立即体验</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ── Hero ── -->
+  <section class="hero">
+    <div class="hero-text">
+      <span class="hero-kicker scroll-reveal">A · TOOL · FOR · NEW · CREATORS</span>
+      <h1 class="hero-title scroll-reveal" style="--scroll-delay:80ms">
+        KOL <em>Insight</em>
+      </h1>
+      <h2 class="hero-subtitle-cn scroll-reveal" style="--scroll-delay:160ms">
+        面向新人博主的<br>小红书内容深度分析平台
+      </h2>
+      <div class="hero-divider scroll-reveal" style="--scroll-delay:220ms"></div>
+      <p class="hero-desc scroll-reveal" style="--scroll-delay:260ms">
+        轻量化、低成本、易懂。专注个人创作者对标学习的分析工具——
+        输入对标达人链接，几分钟内获得人设、爆款、文案、节奏的完整拆解报告，
+        并基于你自己的赛道给出"该学什么、不该学什么"的适配建议。
+      </p>
+      <div class="hero-cta-row scroll-reveal" style="--scroll-delay:320ms">
+        <a href="index.html" class="btn-primary">
+          立即体验
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+        <a href="#overview" class="btn-ghost">了解项目</a>
+      </div>
+    </div>
+
+    <div class="hero-visual scroll-reveal" style="--scroll-delay:380ms">
+      <div class="hero-bento">
+        <div class="hb-card large">
+          <span class="hb-label">01 · PROFILE</span>
+          <div>
+            <div class="hb-text" style="margin-bottom:6px;">达人粉丝</div>
+            <div class="hb-num">125.4万</div>
+          </div>
+        </div>
+        <div class="hb-card wide">
+          <span class="hb-label">02 · SUMMARY</span>
+          <div class="hb-tags">
+            <span class="hb-tag">#职场成长</span>
+            <span class="hb-tag">#痛点直戳</span>
+            <span class="hb-tag">#干货教程</span>
+          </div>
+        </div>
+        <div class="hb-card">
+          <span class="hb-label">互动均值</span>
+          <div class="hb-num" style="font-size:24px;">8.2k</div>
+        </div>
+        <div class="hb-card wide">
+          <span class="hb-label">03 · COPY</span>
+          <div class="hb-text">爆款句式 · 排版规范 · 引流话术</div>
+        </div>
+        <div class="hb-card">
+          <span class="hb-label">04 · SCORE</span>
+          <div class="hb-num">85</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 01 项目概述 ── -->
+  <section class="block" id="overview">
+    <div class="block-head scroll-reveal">
+      <div>
+        <span class="section-tag">01 · OVERVIEW</span>
+        <h2 class="section-title">项目<em>概述</em></h2>
+      </div>
+      <p class="section-lead">
+        小红书新人博主入行门槛低、人数庞大，却普遍困于创作迷茫、选题困难、不会拆解爆款。
+        市面上的数据工具多面向品牌方、专业度强、付费门槛高，缺少为零基础创作者设计的轻量化分析方案。
+      </p>
+    </div>
+
+    <div class="overview-grid">
+      <article class="ov-card scroll-reveal">
+        <div class="ov-num">1.1</div>
+        <h3 class="ov-title">项目背景</h3>
+        <p class="ov-body">
+          当前小红书自媒体入行门槛低，大量新人博主涌入平台。该类用户普遍存在创作迷茫、选题困难、不会拆解爆款、盲目对标达人、无法总结创作规律等问题。大部分行业数据分析工具（千瓜、新红、灰豚）主要面向品牌方、投放商家，功能繁杂、付费门槛高、专业度强，并不适配零基础新人博主。市面上缺少轻量化、低成本、易懂、专注个人创作者对标学习的分析工具。
+        </p>
+        <span class="ov-watermark">背景</span>
+      </article>
+
+      <article class="ov-card scroll-reveal" style="--scroll-delay:120ms">
+        <div class="ov-num">1.2</div>
+        <h3 class="ov-title">项目定位</h3>
+        <p class="ov-body">
+          本系统专门面向小红书新人博主，通过对标优质达人学习爆款逻辑，帮助用户创作。<br><br>
+          系统链路：用户填写自身赛道 → 输入对标达人链接 → 自定义爬取笔记数量 → 系统后端自动采集数据 → AI 深度拆解内容 → 生成模板化分析报告。
+        </p>
+        <span class="ov-watermark">定位</span>
+      </article>
+
+      <article class="ov-card scroll-reveal" style="--scroll-delay:240ms">
+        <div class="ov-num">1.3</div>
+        <h3 class="ov-title">商业意义</h3>
+        <p class="ov-body">
+          新人博主群体庞大、学习需求明确，人工拆解一位达人需要数小时，本系统可在短时间内完成智能化拆解，极大降低学习成本。同类 AI 拆解工具在市场具备成熟付费模式，本项目未来可采用低价会员、赛道模板库、MCN 内部工具等方式完成商业化落地，具备清晰、可行的商业价值。
+        </p>
+        <span class="ov-watermark">商业</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- ── 02 竞品分析 ── -->
+  <section class="block" id="compete">
+    <div class="block-head scroll-reveal">
+      <div>
+        <span class="section-tag">02 · COMPETITION</span>
+        <h2 class="section-title">竞品<em>分析</em></h2>
+      </div>
+      <p class="section-lead">
+        市面主流分析工具偏向品牌投放与商业数据，缺少为创作者准备的"可复用逻辑"。
+        我们选择把光打在新人博主这群被忽视的用户身上。
+      </p>
+    </div>
+
+    <div class="compete-wrap">
+      <div class="compete-col theirs scroll-reveal">
+        <div class="compete-col-head">
+          <div>
+            <div class="compete-col-label">2.1 · MARKET STATUS</div>
+            <h3 class="compete-col-title">主流竞品现状</h3>
+          </div>
+          <span class="compete-col-tag">existing</span>
+        </div>
+        <ul class="compete-list">
+          <li class="compete-item">
+            <span class="ci-num">01</span>
+            <p class="ci-text">
+              <strong>千瓜数据、新红数据</strong>：主打品牌投放、达人商业分析，功能复杂、价格偏高，偏向商业化数据，无针对新人的创作建议。
+            </p>
+          </li>
+          <li class="compete-item">
+            <span class="ci-num">02</span>
+            <p class="ci-text">
+              <strong>灰豚数据</strong>：提供基础达人数据，仅展示表层点赞、收藏数据，缺少内容拆解、文案分析、风格总结。
+            </p>
+          </li>
+          <li class="compete-item">
+            <span class="ci-num">03</span>
+            <p class="ci-text">
+              <strong>小红书官方创作者中心</strong>：仅可查看自己账号数据，无法批量分析外部达人。
+            </p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="compete-col ours scroll-reveal" style="--scroll-delay:120ms">
+        <div class="compete-col-head">
+          <div>
+            <div class="compete-col-label">2.2 · OUR ADVANTAGE</div>
+            <h3 class="compete-col-title">差异化优势</h3>
+          </div>
+          <span class="compete-col-tag">KOL Insight</span>
+        </div>
+        <ul class="compete-list">
+          <li class="compete-item">
+            <span class="ci-num">01</span>
+            <p class="ci-text">
+              <strong>用户极度聚焦</strong>：致力于服务新人博主，不为商家、品牌方做妥协。
+            </p>
+          </li>
+          <li class="compete-item">
+            <span class="ci-num">02</span>
+            <p class="ci-text">
+              <strong>链路简单</strong>：输入链接即可生成完整分析报告，操作轻量化。
+            </p>
+          </li>
+          <li class="compete-item">
+            <span class="ci-num">03</span>
+            <p class="ci-text">
+              <strong>侧重可复用逻辑</strong>：不只展示数据，重点拆解标题、文案、结构、发布规律。
+            </p>
+          </li>
+          <li class="compete-item">
+            <span class="ci-num">04</span>
+            <p class="ci-text">
+              <strong>自带适配判断</strong>：结合用户自身赛道，判断是否适合模仿对标达人。
+            </p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 03 实现框架 ── -->
+  <section class="block" id="framework">
+    <div class="block-head scroll-reveal">
+      <div>
+        <span class="section-tag">03 · FRAMEWORK</span>
+        <h2 class="section-title">总体<em>实现框架</em></h2>
+      </div>
+      <p class="section-lead">
+        系统由清晰的业务流程与模块化的功能拆分组成。
+        从用户输入到智能分析、再到模板化报告，每一步都为"让创作有迹可循"服务。
+      </p>
+    </div>
+
+    <!-- 3.1 业务流程 -->
+    <div class="flow-block scroll-reveal">
+      <div class="flow-block-title">
+        <span class="fbt-num">3.1</span>
+        <span class="fbt-text">业务流程框架</span>
+        <span class="fbt-line"></span>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-dot">1</div>
+          <div class="flow-step-title">信息录入</div>
+          <div class="flow-step-desc">用户填写自身赛道与想打造的个人风格</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">2</div>
+          <div class="flow-step-title">对标对象</div>
+          <div class="flow-step-desc">录入想借鉴的达人主页链接</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">3</div>
+          <div class="flow-step-title">采集数量</div>
+          <div class="flow-step-desc">自定义爬取笔记数量（推荐 10-20 条）</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">4</div>
+          <div class="flow-step-title">自动采集</div>
+          <div class="flow-step-desc">系统爬取基础信息、文案、封面、互动数据</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">5</div>
+          <div class="flow-step-title">AI 拆解</div>
+          <div class="flow-step-desc">结合用户自身风格，定向分析达人内容规律</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">6</div>
+          <div class="flow-step-title">报告输出</div>
+          <div class="flow-step-desc">生成结构统一、通俗易懂的分析报告</div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-dot">7</div>
+          <div class="flow-step-title">评测校验</div>
+          <div class="flow-step-desc">内部技术评测 + 外部用户评测</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3.2 功能模块 -->
+    <div class="block-head-stacked scroll-reveal">
+      <div class="flow-block-title">
+        <span class="fbt-num">3.2</span>
+        <span class="fbt-text">系统功能模块划分</span>
+        <span class="fbt-line"></span>
+      </div>
+    </div>
+
+    <div class="module-grid">
+      <article class="mod-card collect scroll-reveal">
+        <div class="mod-head">
+          <div class="mod-icon">📡</div>
+          <div style="text-align:right;"><span class="mod-label">3.2.1 · COLLECT</span></div>
+        </div>
+        <h3 class="mod-title">数据采集模块</h3>
+        <p class="mod-desc">
+          实现小红书达人主页、笔记批量爬取。
+        </p>
+        <div class="mod-tags">
+          <span class="mod-tag">达人昵称</span>
+          <span class="mod-tag">粉丝量</span>
+          <span class="mod-tag">简介</span>
+          <span class="mod-tag">笔记文案</span>
+          <span class="mod-tag">话题标签</span>
+          <span class="mod-tag">点赞 · 收藏 · 评论</span>
+          <span class="mod-tag">发布时间</span>
+          <span class="mod-tag">笔记类型</span>
+        </div>
+      </article>
+
+      <article class="mod-card analyze scroll-reveal" style="--scroll-delay:120ms">
+        <div class="mod-head">
+          <div class="mod-icon">🧠</div>
+          <div style="text-align:right;"><span class="mod-label">3.2.2 · ANALYZE</span></div>
+        </div>
+        <h3 class="mod-title">AI 分析拆解模块</h3>
+        <p class="mod-desc">
+          基于爬取笔记，AI 完成多维度内容拆解。
+        </p>
+        <div class="mod-tags">
+          <span class="mod-tag">人设总结</span>
+          <span class="mod-tag">内容主题</span>
+          <span class="mod-tag">语言风格</span>
+          <span class="mod-tag">粉丝偏好</span>
+          <span class="mod-tag">标题特征</span>
+          <span class="mod-tag">文案结构</span>
+          <span class="mod-tag">发布规律</span>
+        </div>
+      </article>
+
+      <article class="mod-card template scroll-reveal">
+        <div class="mod-head">
+          <div class="mod-icon">📑</div>
+          <div style="text-align:right;"><span class="mod-label">3.2.3 · REPORT</span></div>
+        </div>
+        <h3 class="mod-title">模板化报告生成</h3>
+        <p class="mod-desc">
+          构建模板化输入和输出，固定格式分析报告，分为四大板块。
+        </p>
+      </article>
+
+      <article class="mod-card evaluate scroll-reveal" style="--scroll-delay:120ms">
+        <div class="mod-head">
+          <div class="mod-icon">⚖️</div>
+          <div style="text-align:right;"><span class="mod-label">3.2.4 · EVALUATE</span></div>
+        </div>
+        <h3 class="mod-title">综合评测模块</h3>
+        <p class="mod-desc">
+          为验证系统输出结果准确、稳定、有用、可落地，搭建评测体系——这也是当前阶段重点补充的部分。
+        </p>
+        <div class="report-blocks">
+          <div class="report-block">
+            <div class="rb-num">①</div>
+            <div class="rb-title">达人基础概况</div>
+            <div class="rb-text">粉丝体量、平均互动数据、账号基础情况、数据概览</div>
+          </div>
+          <div class="report-block">
+            <div class="rb-num">②</div>
+            <div class="rb-title">达人内容总结</div>
+            <div class="rb-text">图文视频占比、人设定位、内容主题、语言风格、粉丝偏好</div>
+          </div>
+          <div class="report-block">
+            <div class="rb-num">③</div>
+            <div class="rb-title">可复用创作建议</div>
+            <div class="rb-text">标题句式、文案排版、引流话术、发布时间规律</div>
+          </div>
+          <div class="report-block">
+            <div class="rb-num">④</div>
+            <div class="rb-title">风格适配判断</div>
+            <div class="rb-text">对比赛道，判断是否适合模仿、给出适配程度、建议学习方向</div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ── 04 评测体系 ── -->
+  <section class="block" id="evaluation">
+    <div class="block-head scroll-reveal">
+      <div>
+        <span class="section-tag">04 · EVALUATION</span>
+        <h2 class="section-title">评测<em>体系设计</em></h2>
+      </div>
+      <p class="section-lead">
+        从技术准确度到用户实用性，双重评测确保系统输出真实、可靠、可用。
+        我们用工程化的方式衡量"AI 拆解到底好不好"。
+      </p>
+    </div>
+
+    <div class="eval-wrap">
+      <div class="eval-col internal scroll-reveal" data-watermark="技术">
+        <div class="eval-col-head">
+          <div class="eval-kicker">4.1 · INTERNAL CHECK</div>
+          <h3 class="eval-title">内部技术评测</h3>
+          <p class="eval-sub">开发组自检 · 保证技术可靠</p>
+        </div>
+        <ul class="eval-list">
+          <li class="eval-item">
+            <span class="eval-item-num">01</span>
+            <div>
+              <div class="eval-item-title">数据精准度核验</div>
+              <p class="eval-item-text">随机抽取笔记样本，人工比对平台原始数据，统计爬虫数据准确率。</p>
+            </div>
+          </li>
+          <li class="eval-item">
+            <span class="eval-item-num">02</span>
+            <div>
+              <div class="eval-item-title">异常样本测试</div>
+              <p class="eval-item-text">输入杂乱账号、低质账号、跨赛道账号，验证系统能否理性判断并给出"不建议模仿"结论。</p>
+            </div>
+          </li>
+          <li class="eval-item">
+            <span class="eval-item-num">03</span>
+            <div>
+              <div class="eval-item-title">时序稳定性测试</div>
+              <p class="eval-item-text">间隔一段时间重复爬取同一达人，验证分析结论是否稳定，避免随机偏差。</p>
+            </div>
+          </li>
+          <li class="eval-item">
+            <span class="eval-item-num">04</span>
+            <div>
+              <div class="eval-item-title">多赛道分组评测</div>
+              <p class="eval-item-text">在美妆、穿搭、学习、美食赛道分别测试，验证系统普适性。</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div class="eval-col external scroll-reveal" style="--scroll-delay:120ms" data-watermark="用户">
+        <div class="eval-col-head">
+          <div class="eval-kicker">4.2 · EXTERNAL CHECK</div>
+          <h3 class="eval-title">外部用户评测</h3>
+          <p class="eval-sub">真实使用者 · 证明实用性</p>
+        </div>
+        <ul class="eval-list">
+          <li class="eval-item">
+            <span class="eval-item-num">01</span>
+            <div>
+              <div class="eval-item-title">评测人员</div>
+              <p class="eval-item-text">招募零基础新人博主、在校创作爱好者，贴合项目目标用户。</p>
+            </div>
+          </li>
+          <li class="eval-item">
+            <span class="eval-item-num">02</span>
+            <div>
+              <div class="eval-item-title">评测方式</div>
+              <p class="eval-item-text">使用者自主选择对标达人、生成报告，结合真实感受填写标准化打分问卷。</p>
+            </div>
+          </li>
+          <li class="eval-item">
+            <span class="eval-item-num">03</span>
+            <div>
+              <div class="eval-item-title">评测维度</div>
+              <p class="eval-item-text">报告完整性、总结贴合度、建议实用性、风格适配合理性、整体参考价值。</p>
+            </div>
+          </li>
+          <li class="eval-item">
+            <span class="eval-item-num">04</span>
+            <div>
+              <div class="eval-item-title">输出结果</div>
+              <p class="eval-item-text">统计平均分、收集主观优化意见，作为迭代依据。</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── 05 结尾 CTA ── -->
+<section class="closing">
+  <div class="closing-inner scroll-reveal">
+    <span class="closing-tag">05 · CLOSING</span>
+    <h2 class="closing-title">
+      让创作<em>有迹可循</em><br>
+      为新人博主而生
+    </h2>
+    <p class="closing-body">
+      本项目聚焦小红书新人博主，以轻量化对标、AI 智能拆解、模板化报告输出为核心能力。
+      区别于商业化数据分析平台，更加贴合个人创作者的学习需求，通俗易懂、落地性强。
+      同时创新性加入多层次评测体系，从数据精准度、分析合理性、用户实用性多角度验证系统输出质量，
+      保证分析结果真实、可靠、可用。后续将持续优化 AI 适配逻辑、完善评测模块，
+      完成面向新人创作者的一站式小红书对标分析工具。
+    </p>
+    <a href="index.html" class="btn-light">
+      立即开始我的第一次拆解
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-logo">KOL <span>Insight</span></div>
+    <div class="footer-text">面向新人博主的小红书内容深度分析平台 · 让创作有迹可循</div>
+  </div>
+</footer>
+
+<script>
+  // 滚动揭示
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+
+  document.querySelectorAll('.scroll-reveal').forEach((el) => io.observe(el));
+
+  // 平滑滚动
+  document.querySelectorAll('a[href^="#"]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
+</body>
+</html>

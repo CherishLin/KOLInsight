@@ -1,0 +1,2261 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOL Insight - 达人分析系统</title>
+<style>
+  /* ── 配色变量 ── */
+  :root {
+    --bg:        #F2EDE4;
+    --bg-card:   #FAF7F2;
+    --red:       #8B1A2B;
+    --red-light: #B5303F;
+    --red-muted: #C9818A;
+    --red-subtle: rgba(139, 26, 43, 0.06);
+    --ink:       #2C1A1A;
+    --ink-sub:   #6B4F4F;
+    --border:    #D9CFC4;
+    --tag-bg:    #EDE3D8;
+    --paper-line: rgba(139, 26, 43, .12);
+    --slide-shadow: 0 24px 70px rgba(44,26,26,.075);
+    --card-radius: 16px;
+    --inner-radius: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Noto Serif SC", "STSong", "SimSun", serif;
+    background:
+      linear-gradient(180deg, rgba(250,247,242,.36), rgba(242,237,228,0) 24rem),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── 顶栏 ── */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 48px;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    background: rgba(242, 237, 228, .82);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  header .label {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--red);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  header .logo {
+    font-family: "Georgia", serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--red);
+    letter-spacing: -0.5px;
+  }
+  header .logo span {
+    font-weight: 400;
+    font-style: italic;
+    opacity: 0.7;
+  }
+
+  /* ── 水印大字 ── */
+  .watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 120px;
+    font-weight: 900;
+    color: rgba(139, 26, 43, 0.04);
+    white-space: nowrap;
+    pointer-events: none;
+    letter-spacing: -4px;
+    z-index: 0;
+    font-family: "Georgia", serif;
+  }
+
+  /* ── 主体容器 ── */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px 52px;
+  }
+
+  /* ── 标题区 ── */
+  .hero {
+    min-height: 280px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(320px, .92fr);
+    gap: 38px;
+    align-items: center;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -14px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--red-muted), transparent 58%);
+    opacity: .38;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 5vw, 64px);
+    font-weight: 900;
+    color: var(--red);
+    letter-spacing: 0;
+    line-height: .95;
+  }
+  .hero .sub {
+    margin-top: 18px;
+    max-width: 620px;
+    font-size: 16px;
+    color: var(--ink-sub);
+    letter-spacing: 0;
+    line-height: 1.65;
+  }
+  .divider {
+    width: 80px;
+    height: 3px;
+    background: var(--red-muted);
+    margin: 20px 0 0;
+    border-radius: 2px;
+  }
+  .hero-orbit {
+    min-height: 220px;
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    background:
+      linear-gradient(135deg, rgba(139,26,43,.10), rgba(250,247,242,.88) 52%, rgba(201,129,138,.15)),
+      var(--bg-card);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--slide-shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-orbit::after {
+    content: "KOL INSIGHT";
+    position: absolute;
+    right: 22px;
+    bottom: 18px;
+    color: rgba(139,26,43,.06);
+    font-family: "Noto Sans SC", sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  .hero-pill-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hero-pill {
+    border: 1px solid rgba(139,26,43,.22);
+    background: rgba(250,247,242,.64);
+    border-radius: 99px;
+    padding: 6px 12px;
+    font-size: 11px;
+    color: var(--red);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .hero-metric {
+    display: grid;
+    gap: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-metric .metric-kicker {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--red);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .hero-metric .metric-copy {
+    font-size: 14px;
+    color: var(--ink-sub);
+    line-height: 1.7;
+  }
+  .hero-point-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hero-point {
+    border-left: 2px solid rgba(139,26,43,.28);
+    padding-left: 8px;
+    color: var(--ink-sub);
+    font-size: 11px;
+    line-height: 1.3;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+
+  /* ── 输入表单 ── */
+  .form-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 16px;
+    margin-bottom: 28px;
+    box-shadow: var(--slide-shadow);
+  }
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .input-slide {
+    min-height: 200px;
+    border: 1px solid var(--border);
+    border-radius: var(--inner-radius);
+    background: linear-gradient(180deg, rgba(250,247,242,.96), rgba(242,237,228,.72));
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+  .input-slide::after {
+    content: "";
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 14px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--paper-line), transparent);
+    pointer-events: none;
+  }
+  .input-slide.wide {
+    grid-column: span 2;
+  }
+  .panel-head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .panel-kicker {
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 2px;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .panel-title {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+  .panel-copy {
+    color: var(--ink-sub);
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 4px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .field input,
+  .field select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--inner-radius);
+    padding: 10px 12px;
+    font-size: 14px;
+    color: var(--ink);
+    font-family: inherit;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field input:focus,
+  .field select:focus { border-color: var(--red-muted); }
+  .field select { width: 100%; appearance: none; }
+  .field-url { width: 100%; }
+  .field-url input { width: 100%; }
+  .config-row {
+    display: grid;
+    gap: 14px;
+    align-items: end;
+  }
+  .range-line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .range-line input { width: 100%; padding: 0; accent-color: var(--red); }
+  .range-value {
+    min-width: 48px;
+    color: var(--red);
+    font-size: 36px;
+    font-weight: 900;
+    text-align: right;
+    line-height: .9;
+  }
+  .estimate {
+    font-size: 11px;
+    color: var(--ink-sub);
+    line-height: 1.6;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .toggle-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: var(--ink-sub);
+    font-size: 11px;
+    line-height: 1.5;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .toggle-line input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--red);
+  }
+
+  /* Time Range Selector */
+  .time-range-wrap {
+    margin-top: 12px;
+  }
+  .time-range-label {
+    font-size: 11px;
+    color: var(--ink-sub);
+    margin-bottom: 8px;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .time-range-options {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .time-option {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 12px;
+    color: var(--ink-sub);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .time-option:hover {
+    border-color: var(--red-muted);
+    color: var(--red);
+  }
+  .time-option.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  .btn {
+    grid-column: 1 / -1;
+    justify-self: end;
+    padding: 10px 24px;
+    background: var(--red);
+    color: #FAF7F2;
+    border: none;
+    border-radius: 99px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    font-family: "Noto Sans SC", sans-serif;
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .btn:hover {
+    background: var(--red-light);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(139, 26, 43, 0.25);
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { background: var(--red-muted); cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* ── 进度区 ── */
+  #progress {
+    display: none;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 24px 32px;
+    margin-bottom: 32px;
+  }
+  .progress-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--ink-sub);
+    margin-bottom: 12px;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .log-box {
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 12px;
+    color: var(--ink-sub);
+    line-height: 1.8;
+    max-height: 120px;
+    overflow-y: auto;
+  }
+  .log-box .log-line { padding: 1px 0; }
+  .log-box .log-line::before { content: "› "; color: var(--red-muted); }
+  .progress-steps {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .progress-step {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--inner-radius);
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .progress-step.done { color: var(--red); border-color: var(--red-muted); }
+
+  .progress-bar-wrap {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 14px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--red), var(--red-light));
+    border-radius: 2px;
+    width: 0%;
+    transition: width .4s ease;
+  }
+
+  /* ── 结果区 ── */
+  #results { display: none; }
+
+  /* Section Header with Red Line */
+  .section-header-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+  .section-red-line {
+    width: 4px;
+    height: 32px;
+    background: var(--red);
+    border-radius: 2px;
+  }
+  .section-title-text {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--red);
+    font-family: "Noto Sans SC", sans-serif;
+    font-weight: 600;
+  }
+  .section-title-divider {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* Note Filter Bar */
+  .note-filter-bar {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .filter-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .filter-label {
+    font-size: 11px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+    margin-right: 4px;
+  }
+  .filter-btn {
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 12px;
+    color: var(--ink-sub);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .filter-btn:hover {
+    border-color: var(--red-muted);
+    color: var(--red);
+  }
+  .filter-btn.active {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+  }
+
+  /* ── Bento Grid 报告区 ── */
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, auto);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .bento-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 20px rgba(44,26,26,.04);
+  }
+  .bento-card:hover {
+    box-shadow: 0 8px 32px rgba(44,26,26,.08);
+    transform: translateY(-2px);
+  }
+
+  /* Module 1: Profile - 左侧首位，1列宽，跨越2行 */
+  .bento-profile {
+    grid-column: 1;
+    grid-row: span 2;
+    min-height: 420px;
+    display: flex;
+    flex-direction: column;
+  }
+  .bento-profile .card-label {
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 2px;
+    font-family: "Noto Sans SC", sans-serif;
+    margin-bottom: 16px;
+  }
+  .bento-profile .creator-name {
+    font-family: "Noto Serif SC", Georgia, serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .bento-profile .creator-id {
+    font-size: 12px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+    margin-bottom: 24px;
+  }
+  .bento-profile .creator-bio {
+    font-size: 13px;
+    color: var(--ink-sub);
+    line-height: 1.7;
+    padding: 12px;
+    background: var(--red-subtle);
+    border-radius: var(--inner-radius);
+    margin-bottom: auto;
+  }
+  .bento-profile .big-metrics {
+    margin-top: 24px;
+    display: grid;
+    gap: 20px;
+  }
+  .bento-profile .metric-item {
+    text-align: center;
+  }
+  .bento-profile .metric-value {
+    font-family: Georgia, serif;
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .bento-profile .metric-label {
+    font-size: 11px;
+    color: var(--ink-sub);
+    letter-spacing: 1px;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+
+  /* Module 2: Summary - 右上方，2列宽，1行 */
+  .bento-summary {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    min-height: 200px;
+    background: linear-gradient(135deg, var(--bg-card) 0%, #FFF9F5 100%);
+  }
+  .bento-summary .card-label {
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 2px;
+    font-family: "Noto Sans SC", sans-serif;
+    margin-bottom: 16px;
+  }
+  .bento-summary .summary-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .bento-summary .summary-left h4,
+  .bento-summary .summary-right h4 {
+    font-size: 11px;
+    color: var(--ink-sub);
+    margin-bottom: 8px;
+    font-family: "Noto Sans SC", sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bento-summary .summary-left h4::before {
+    content: "📊";
+    font-size: 12px;
+  }
+  .bento-summary .summary-right h4::before {
+    content: "👥";
+    font-size: 12px;
+  }
+  .bento-summary .distribution {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding: 10px 14px;
+    background: var(--red-subtle);
+    border-radius: var(--inner-radius);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bento-summary .distribution::before {
+    content: "📝";
+  }
+  .bento-summary .persona {
+    font-size: 13px;
+    color: var(--ink-sub);
+    line-height: 1.6;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, rgba(139,26,43,.04), transparent);
+    border-radius: var(--inner-radius);
+    border-left: 3px solid var(--red-muted);
+  }
+  .bento-summary .fan-pref {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.7;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, rgba(139,26,43,.06), transparent);
+    border-radius: var(--inner-radius);
+    border-left: 3px solid var(--red);
+  }
+  .bento-summary .tag-cloud {
+    margin-top: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bento-summary .tag-pill {
+    background: var(--tag-bg);
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 12px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+    transition: all 0.2s ease;
+    cursor: default;
+  }
+  .bento-summary .tag-pill:hover {
+    background: var(--red);
+    color: #fff;
+  }
+
+  /* Module 3: Copywriting - 右下方，2列宽，1行 */
+  .bento-copywriting {
+    grid-column: 2 / 4;
+    grid-row: 2;
+    min-height: 180px;
+    background: linear-gradient(180deg, var(--bg-card) 0%, #FDF8F3 100%);
+  }
+  .bento-copywriting .card-label {
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 2px;
+    font-family: "Noto Sans SC", sans-serif;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bento-copywriting .card-label::before {
+    content: "✍️";
+    font-size: 12px;
+  }
+  .bento-copywriting .copy-columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .bento-copywriting .copy-col h4 {
+    font-size: 11px;
+    color: var(--ink-sub);
+    margin-bottom: 10px;
+    font-family: "Noto Sans SC", sans-serif;
+    letter-spacing: 1px;
+  }
+  .bento-copywriting .copy-col ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .bento-copywriting .copy-col li {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.7;
+    margin-bottom: 6px;
+    position: relative;
+    padding-left: 12px;
+  }
+  .bento-copywriting .copy-col li::before {
+    content: "·";
+    position: absolute;
+    left: 0;
+    color: var(--red-muted);
+    font-weight: bold;
+  }
+  .bento-copywriting .copy-col .copy-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: var(--tag-bg);
+    border-radius: 4px;
+    font-size: 10px;
+    margin-left: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .bento-copywriting .copy-col .copy-icon:hover {
+    background: var(--red);
+    color: #fff;
+  }
+
+  /* Module 4: Adaptation - 右末尾，1列宽，1行 */
+  .bento-adaptation {
+    grid-column: 2;
+    grid-row: 3;
+    min-height: 200px;
+    background: linear-gradient(135deg, var(--bg-card) 0%, #FFF5F5 100%);
+  }
+  .bento-adaptation .card-label {
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 2px;
+    font-family: "Noto Sans SC", sans-serif;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bento-adaptation .card-label::before {
+    content: "🎯";
+    font-size: 12px;
+  }
+  .bento-adaptation .score-display {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .bento-adaptation .score-value {
+    font-family: Georgia, serif;
+    font-size: 48px;
+    font-weight: 700;
+    color: var(--red);
+    line-height: 1;
+  }
+  .bento-adaptation .score-label {
+    font-size: 13px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .bento-adaptation .lists-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .bento-adaptation .list-block {
+    padding: 12px;
+    border-radius: var(--inner-radius);
+  }
+  .bento-adaptation .list-block.good {
+    background: rgba(139, 26, 43, 0.03);
+    border-left: 3px solid var(--red);
+  }
+  .bento-adaptation .list-block.bad {
+    background: rgba(44, 26, 26, 0.03);
+    border-left: 3px solid var(--ink-sub);
+  }
+  .bento-adaptation .list-block h5 {
+    font-size: 11px;
+    margin-bottom: 8px;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .bento-adaptation .list-block.good h5 { color: var(--red); }
+  .bento-adaptation .list-block.bad h5 { color: var(--ink-sub); }
+  .bento-adaptation .list-block ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .bento-adaptation .list-block li {
+    font-size: 12px;
+    color: var(--ink-sub);
+    line-height: 1.6;
+    margin-bottom: 4px;
+    padding-left: 14px;
+    position: relative;
+  }
+  .bento-adaptation .list-block li::before {
+    position: absolute;
+    left: 0;
+  }
+  .bento-adaptation .list-block.good li::before { content: "✔"; color: var(--red); font-size: 10px; }
+  .bento-adaptation .list-block.bad li::before { content: "✕"; color: var(--ink-sub); font-size: 10px; }
+
+  /* Additional Info Card */
+  .bento-extra {
+    grid-column: 3;
+    grid-row: 3;
+    min-height: 200px;
+    background: linear-gradient(180deg, var(--bg-card) 0%, #F8F5F0 100%);
+  }
+  .bento-extra .card-label {
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 2px;
+    font-family: "Noto Sans SC", sans-serif;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bento-extra .card-label::before {
+    content: "📈";
+    font-size: 12px;
+  }
+  .bento-extra .stat-row-flex {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    transition: all 0.2s;
+  }
+  .bento-extra .stat-row-flex:hover {
+    background: var(--red-subtle);
+    margin: 0 -8px;
+    padding: 10px 8px;
+    border-radius: var(--inner-radius);
+  }
+  .bento-extra .stat-row-flex:last-child { border-bottom: none; }
+  .bento-extra .stat-label { color: var(--ink-sub); }
+  .bento-extra .stat-value {
+    color: var(--ink);
+    font-weight: 600;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+
+  .bento-visual {
+    grid-column: 1 / 3;
+    grid-row: 4;
+    min-height: 240px;
+  }
+  .bento-track {
+    grid-column: 3;
+    grid-row: 4;
+    min-height: 240px;
+  }
+  .bento-llm {
+    grid-column: 1 / 4;
+    grid-row: 5;
+    min-height: 260px;
+  }
+  .bento-visual .card-label,
+  .bento-track .card-label,
+  .bento-llm .card-label {
+    font-size: 10px;
+    color: var(--red);
+    letter-spacing: 2px;
+    font-family: "Noto Sans SC", sans-serif;
+    margin-bottom: 16px;
+  }
+  .visual-summary {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.8;
+    margin-bottom: 16px;
+  }
+  .visual-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .visual-item,
+  .track-advice-item {
+    padding: 12px;
+    border-radius: var(--inner-radius);
+    background: rgba(139, 26, 43, .035);
+    border-left: 3px solid var(--red-muted);
+    font-size: 12px;
+    line-height: 1.65;
+    color: var(--ink-sub);
+  }
+  .visual-item b,
+  .track-advice-item b {
+    display: block;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .track-reason {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.75;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .track-advice-list {
+    display: grid;
+    gap: 10px;
+  }
+  .llm-report-text {
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--ink);
+    max-height: 520px;
+    overflow: auto;
+    padding: 16px;
+    border-radius: var(--inner-radius);
+    background: rgba(139, 26, 43, .035);
+    border: 1px solid var(--border);
+  }
+
+  /* 操作按钮栏 */
+  .action-bar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--inner-radius);
+    font-size: 13px;
+    color: var(--ink);
+    cursor: pointer;
+    font-family: "Noto Sans SC", sans-serif;
+    transition: all 0.2s;
+  }
+  .action-btn:hover {
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .action-btn.primary {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+  .action-btn.primary:hover {
+    background: var(--red-light);
+  }
+
+  /* 笔记列表 */
+  .note-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .note-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 10px;
+    display: grid;
+    grid-template-rows: 168px 1fr auto;
+    gap: 12px;
+    align-items: stretch;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: all .2s;
+    box-shadow: 0 4px 16px rgba(44,26,26,.04);
+  }
+  .note-card:hover,
+  .note-card:focus-visible {
+    border-color: var(--red-muted);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(44,26,26,.1);
+    outline: none;
+  }
+  .note-card-disabled {
+    cursor: default;
+  }
+  .note-card-disabled:hover {
+    transform: none;
+  }
+  .note-thumb {
+    position: relative;
+    min-height: 0;
+    border-radius: var(--inner-radius);
+    overflow: hidden;
+    background:
+      linear-gradient(135deg, rgba(139,26,43,.12), rgba(250,247,242,.72)),
+      var(--tag-bg);
+  }
+  .note-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .35s ease;
+  }
+  .note-card:hover .note-thumb img,
+  .note-card:focus-visible .note-thumb img {
+    transform: scale(1.04);
+  }
+  .note-thumb-empty {
+    display: grid;
+    place-items: center;
+    color: rgba(139,26,43,.42);
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .note-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 48%, rgba(44,26,26,.28));
+    pointer-events: none;
+  }
+  .note-card-topline {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .note-idx {
+    min-width: 28px;
+    height: 28px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 99px;
+    background: rgba(250,247,242,.9);
+    border: 1px solid rgba(250,247,242,.7);
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--red);
+    line-height: 1;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .note-body {
+    min-width: 0;
+    padding: 0 4px;
+  }
+  .note-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.45;
+  }
+  .note-desc {
+    font-size: 12px;
+    color: var(--ink-sub);
+    line-height: 1.6;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .note-meta {
+    display: flex;
+    gap: 6px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .note-type-badge {
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: var(--inner-radius);
+    font-family: "Noto Sans SC", sans-serif;
+    letter-spacing: .5px;
+  }
+  .badge-normal { background: #E8DDD0; color: #7A4F2A; }
+  .badge-video  { background: #DDE8E0; color: #2A5C3A; }
+  .note-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 0 4px 4px;
+  }
+  .note-timestamp {
+    grid-column: 1 / -1;
+    font-size: 11px;
+    color: var(--red-muted);
+    font-family: "Noto Sans SC", sans-serif;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .note-timestamp::before {
+    content: "📅";
+    font-size: 10px;
+  }
+  .stat-row {
+    font-size: 12px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+  .stat-row strong {
+    color: var(--ink);
+    font-weight: 700;
+    display: block;
+    margin-top: 2px;
+  }
+  .note-open {
+    margin-left: auto;
+    color: rgba(250,247,242,.92);
+    font-size: 10px;
+    letter-spacing: 1px;
+    font-family: "Noto Sans SC", sans-serif;
+  }
+
+  /* 最热笔记高亮 */
+  .note-card.top-note {
+    border-color: var(--red-muted);
+    background: linear-gradient(180deg, #FBF6F0, var(--bg-card));
+  }
+  .top-label {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 4px 10px;
+    border-radius: var(--inner-radius);
+    font-family: "Noto Sans SC", sans-serif;
+    z-index: 3;
+  }
+
+  /* 底部 */
+  footer {
+    text-align: center;
+    padding: 32px;
+    font-size: 12px;
+    color: var(--ink-sub);
+    letter-spacing: 2px;
+    font-family: "Noto Sans SC", sans-serif;
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+  }
+  footer .brand {
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  /* ── 历史侧边栏 ── */
+  #hist-toggle {
+    position: fixed;
+    right: 0; top: 50%;
+    transform: translateY(-50%);
+    background: var(--red);
+    color: #FAF7F2;
+    writing-mode: vertical-rl;
+    padding: 16px 8px;
+    font-size: 12px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    border-radius: var(--inner-radius) 0 0 var(--inner-radius);
+    font-family: "Noto Sans SC", sans-serif;
+    z-index: 100;
+    transition: all .2s;
+  }
+  #hist-toggle:hover {
+    background: var(--red-light);
+    padding: 20px 8px;
+  }
+
+  #hist-panel {
+    position: fixed;
+    right: -340px;
+    top: 0; bottom: 0;
+    width: 320px;
+    background: var(--bg-card);
+    border-left: 1px solid var(--border);
+    z-index: 99;
+    transition: right .3s ease;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -4px 0 20px rgba(44,26,26,.08);
+  }
+  #hist-panel.open { right: 0; }
+
+  .hist-header {
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hist-header .title {
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--red);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .hist-close {
+    cursor: pointer;
+    font-size: 18px;
+    color: var(--ink-sub);
+    line-height: 1;
+    padding: 2px 6px;
+    transition: color 0.2s;
+  }
+  .hist-close:hover { color: var(--red); }
+
+  .hist-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px;
+  }
+  .hist-item {
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--inner-radius);
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+  }
+  .hist-item:hover {
+    border-color: var(--red-muted);
+    background: var(--bg);
+    transform: translateX(-2px);
+  }
+  .hist-author {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-right: 24px;
+  }
+  .hist-meta {
+    font-size: 11px;
+    color: var(--ink-sub);
+    font-family: "Noto Sans SC", sans-serif;
+  }
+  .hist-del {
+    position: absolute;
+    right: 10px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--border);
+    cursor: pointer;
+    padding: 4px;
+    line-height: 1;
+    transition: color 0.2s;
+  }
+  .hist-del:hover { color: var(--red); }
+  .hist-empty {
+    text-align: center;
+    color: var(--border);
+    font-size: 12px;
+    padding: 40px 0;
+    font-family: "Noto Sans SC", sans-serif;
+    letter-spacing: 1px;
+  }
+
+  /* 响应式 */
+  @media (max-width: 1024px) {
+    .bento-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .bento-profile { grid-column: 1; grid-row: span 2; }
+    .bento-summary { grid-column: 2; grid-row: 1; }
+    .bento-copywriting { grid-column: 2; grid-row: 2; }
+    .bento-adaptation { grid-column: 1; grid-row: 3; }
+    .bento-extra { grid-column: 2; grid-row: 3; }
+    .bento-visual { grid-column: 1 / 3; grid-row: 4; }
+    .bento-track { grid-column: 1 / 3; grid-row: 5; }
+    .bento-llm { grid-column: 1 / 3; grid-row: 6; }
+    .bento-summary .summary-content { grid-template-columns: 1fr; }
+    .bento-copywriting .copy-columns { grid-template-columns: 1fr; gap: 16px; }
+  }
+
+  @media (max-width: 768px) {
+    header { padding: 14px 20px; }
+    main { padding: 24px 16px; }
+    .hero { grid-template-columns: 1fr; min-height: auto; gap: 26px; }
+    .hero h1 { font-size: 32px; }
+    .form-card { padding: 16px; }
+    .flow-grid { grid-template-columns: 1fr; }
+    .input-slide.wide { grid-column: auto; }
+    .bento-grid {
+      grid-template-columns: 1fr;
+    }
+    .bento-profile,
+    .bento-summary,
+    .bento-copywriting,
+    .bento-adaptation,
+    .bento-extra,
+    .bento-visual,
+    .bento-track,
+    .bento-llm {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .visual-grid { grid-template-columns: 1fr; }
+    .bento-profile .big-metrics { grid-template-columns: 1fr 1fr; }
+    .bento-adaptation .lists-row { grid-template-columns: 1fr; }
+    .note-list { grid-template-columns: 1fr; }
+    .note-card { grid-template-rows: 180px 1fr auto; }
+    .action-bar { flex-wrap: wrap; }
+    .action-btn { flex: 1; justify-content: center; }
+  }
+
+  @media (max-width: 480px) {
+    .bento-profile .big-metrics { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="watermark">Content Insights</div>
+
+<!-- 历史侧边栏 -->
+<div id="hist-toggle" onclick="toggleHist()">历史记录</div>
+<div id="hist-panel">
+  <div class="hist-header">
+    <span class="title">HISTORY · 历史记录</span>
+    <span class="hist-close" onclick="toggleHist()">×</span>
+  </div>
+  <div class="hist-list" id="histList">
+    <div class="hist-empty">暂无历史记录</div>
+  </div>
+</div>
+
+<header>
+  <span class="logo">KOL <span>Insight</span></span>
+  <span class="label">小红书内容深度分析平台</span>
+</header>
+
+<main>
+  <!-- 标题 -->
+  <div class="hero">
+    <div>
+      <h1>达人内容分析平台</h1>
+      <p class="sub">面向小红书新人博主的轻量化对标分析系统。输入一个优质达人主页，快速拆出爆款逻辑、表达结构与适合你借鉴的部分。</p>
+      <div class="divider"></div>
+    </div>
+    <aside class="hero-orbit" aria-label="分析能力概览">
+      <div class="hero-pill-row">
+        <span class="hero-pill">赛道匹配</span>
+        <span class="hero-pill">爆款拆解</span>
+        <span class="hero-pill">模板报告</span>
+      </div>
+      <div class="hero-metric">
+        <span class="metric-kicker">创作建议链路</span>
+        <span class="metric-copy">从人设、主题、语言、粉丝偏好、标题、文案结构到发布规律，沉淀可复用的创作建议。</span>
+        <div class="hero-point-row" aria-label="核心分析维度">
+          <span class="hero-point">人设与主题</span>
+          <span class="hero-point">标题与文案</span>
+          <span class="hero-point">互动与发布</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 输入表单 -->
+  <div class="form-card">
+    <div class="flow-grid">
+      <section class="input-slide">
+        <div>
+        <div class="panel-head">
+          <span class="panel-kicker">方向选择</span>
+          <span class="panel-title">你主要想做什么方向？</span>
+          <p class="panel-copy">可选填。未选择时，报告会明确标注"未提供赛道信息"。</p>
+        </div>
+        <div class="field">
+          <label>赛道选择（选填）</label>
+          <select id="trackSelect">
+            <option value="">请选择</option>
+          </select>
+        </div>
+        </div>
+      </section>
+      <section class="input-slide">
+        <div>
+        <div class="panel-head">
+          <span class="panel-kicker">对标达人</span>
+          <span class="panel-title">输入你想对标的达人主页链接</span>
+          <p class="panel-copy">默认优先复用 30 天内缓存；需要最新样本时，可在右侧开启真实爬取。</p>
+        </div>
+      <div class="field field-url">
+        <label>博主主页链接</label>
+        <input id="profileUrl" type="text"
+          placeholder="https://www.xiaohongshu.com/user/profile/xxxxxxx">
+      </div>
+        </div>
+      </section>
+      <section class="input-slide">
+        <div>
+        <div class="panel-head">
+          <span class="panel-kicker">样本范围</span>
+          <span class="panel-title">选择采集笔记数量</span>
+          <p class="panel-copy">建议新人先看 10-15 条，足够观察选题和标题规律。</p>
+        </div>
+        <div class="config-row">
+          <div class="field">
+            <label>爬取笔记数量（5-30 条）</label>
+            <div class="range-line">
+              <input id="limitNum" type="range" value="10" min="5" max="30" oninput="updateEstimate()">
+              <span class="range-value" id="limitValue">10</span>
+            </div>
+          </div>
+          <div class="estimate" id="estimateText">预计耗时约 1-2 分钟</div>
+        </div>
+        <label class="toggle-line">
+          <input id="forceRefresh" type="checkbox" checked>
+          <span>真实爬取最新数据，跳过历史缓存</span>
+        </label>
+        <div class="time-range-wrap">
+          <div class="time-range-label">抓取时间范围</div>
+          <div class="time-range-options" id="timeRangeOptions">
+            <span class="time-option active" data-value="30">近30天</span>
+            <span class="time-option" data-value="90">近90天</span>
+            <span class="time-option" data-value="180">半年内</span>
+            <span class="time-option" data-value="all">全部</span>
+          </div>
+        </div>
+        </div>
+      </section>
+      <button class="btn" id="startBtn" onclick="startAnalyze()">开始分析</button>
+    </div>
+  </div>
+
+  <!-- 进度 -->
+  <div id="progress">
+    <div class="progress-title">ANALYZING</div>
+    <div class="progress-steps">
+      <div class="progress-step" id="profileStep">达人信息采集</div>
+      <div class="progress-step" id="notesStep">笔记采集 0/0</div>
+    </div>
+    <div class="log-box" id="logBox"></div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- 结果 -->
+  <div id="results">
+    <!-- 操作按钮栏 -->
+    <div class="action-bar">
+      <button class="action-btn" onclick="exportPDF()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+        </svg>
+        导出 PDF
+      </button>
+      <button class="action-btn" onclick="shareReport()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+          <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+        </svg>
+        分享链接
+      </button>
+      <button class="action-btn primary" onclick="window.print()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        打印报告
+      </button>
+    </div>
+
+    <!-- Section Header with Red Line -->
+    <div class="section-header-bar">
+      <div class="section-red-line"></div>
+      <span class="section-title-text">ANALYSIS REPORT · 模板化分析报告</span>
+      <div class="section-title-divider"></div>
+    </div>
+
+    <!-- Bento Grid Report -->
+    <div id="reportWrap" class="bento-grid"></div>
+
+    <!-- Section Header for Notes with Filters -->
+    <div class="section-header-bar">
+      <div class="section-red-line"></div>
+      <span class="section-title-text">NOTE DETAILS · 采集笔记明细</span>
+      <div class="note-filter-bar">
+        <div class="filter-group">
+          <span class="filter-label">排序</span>
+          <button class="filter-btn active" data-sort="newest" onclick="sortNotes('newest')">最新发布</button>
+          <button class="filter-btn" data-sort="likes" onclick="sortNotes('likes')">点赞最高</button>
+          <button class="filter-btn" data-sort="collects" onclick="sortNotes('collects')">收藏最高</button>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">类型</span>
+          <button class="filter-btn active" data-type="all" onclick="filterNotes('all')">全部笔记</button>
+          <button class="filter-btn" data-type="video" onclick="filterNotes('video')">视频笔记</button>
+          <button class="filter-btn" data-type="normal" onclick="filterNotes('normal')">图文笔记</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-list" id="noteList"></div>
+  </div>
+</main>
+
+<footer>
+  <span class="brand">KOL Insight</span> · 达人内容深度分析平台
+</footer>
+
+<script>
+let totalNotes = 0;
+let receivedNotes = 0;
+const allNotes = [];
+let currentReport = null;
+const API_BASE = window.location.protocol === 'file:' ? 'http://127.0.0.1:5001' : '';
+const FALLBACK_TRACKS = [
+  '美妆', '护肤', '个人护理', '母婴', '时尚', '美食', '家居家装', '影视综资讯',
+  '运动健身', '宠物', '文化艺术', '兴趣爱好', '生活记录', '教育', '职场', '情感',
+  '摄影', '游戏', '科技数码', '出行旅游', '音乐', '搞笑', '健康养生', '汽车',
+  '婚嫁', '商业财经', '素材', '无（不知道做什么赛道）'
+];
+
+function updateEstimate() {
+  const limit = parseInt(document.getElementById('limitNum').value) || 10;
+  document.getElementById('limitValue').textContent = limit;
+  const min = Math.max(1, Math.ceil(limit * 0.12));
+  const max = Math.max(2, Math.ceil(limit * 0.22));
+  document.getElementById('estimateText').textContent = `预计耗时约 ${min}-${max} 分钟，命中缓存会更快`;
+}
+
+function loadConstants() {
+  renderTrackOptions(FALLBACK_TRACKS);
+  apiFetch('/api/constants')
+    .then(r => r.json())
+    .then(data => renderTrackOptions(data.tracks || FALLBACK_TRACKS))
+    .catch(() => {});
+}
+
+function renderTrackOptions(tracks) {
+  const select = document.getElementById('trackSelect');
+  const selected = select.value;
+  select.innerHTML = '<option value="">请选择</option>' +
+    tracks.map(t => `<option value="${escapeAttr(t)}">${escapeHtml(t)}</option>`).join('');
+  if (tracks.includes(selected)) select.value = selected;
+}
+
+function startAnalyze() {
+  const url = document.getElementById('profileUrl').value.trim();
+  const limit = parseInt(document.getElementById('limitNum').value) || 10;
+  const track = document.getElementById('trackSelect').value;
+  const force_refresh = document.getElementById('forceRefresh').checked;
+  const time_range = getSelectedTimeRange();
+  if (!url) { alert('请输入博主主页链接'); return; }
+
+  // 重置
+  totalNotes = 0; receivedNotes = 0; allNotes.length = 0; currentReport = null;
+  document.getElementById('logBox').innerHTML = '';
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('noteList').innerHTML = '';
+  document.getElementById('reportWrap').innerHTML = '';
+  document.getElementById('profileStep').classList.remove('done');
+  document.getElementById('profileStep').textContent = '达人信息采集';
+  document.getElementById('notesStep').classList.remove('done');
+  document.getElementById('notesStep').textContent = '笔记采集 0/0';
+  document.getElementById('progress').style.display = 'block';
+  document.getElementById('startBtn').disabled = true;
+
+  apiFetch('/api/analyze', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({profile_url: url, limit, track, force_refresh, time_range})
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) throw new Error(data.error);
+    listenStream(data.task_id);
+  })
+  .catch(e => {
+    addLog('请求失败：' + explainFetchError(e));
+    enableBtn();
+  });
+}
+
+function listenStream(taskId) {
+  const es = new EventSource(`${API_BASE}/api/stream/${taskId}`);
+  es.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'ping') return;
+
+    if (msg.type === 'log') {
+      addLog(msg.data);
+    } else if (msg.type === 'profile') {
+      document.getElementById('profileStep').classList.add('done');
+      document.getElementById('profileStep').textContent = '达人信息 ✅';
+    } else if (msg.type === 'total') {
+      totalNotes = msg.data;
+      document.getElementById('notesStep').textContent = `笔记采集 0/${totalNotes}`;
+    } else if (msg.type === 'note') {
+      receivedNotes++;
+      allNotes.push(msg.data);
+      renderNoteCard(msg.data);
+      updateProgress(receivedNotes, totalNotes || receivedNotes);
+      document.getElementById('notesStep').textContent = `笔记采集 ${receivedNotes}/${totalNotes || receivedNotes}`;
+      if (totalNotes && receivedNotes >= totalNotes) document.getElementById('notesStep').classList.add('done');
+    } else if (msg.type === 'note_error') {
+      receivedNotes++;
+      addLog(`第 ${msg.data.index} 条读取失败: ${msg.data.error}`);
+    } else if (msg.type === 'report') {
+      currentReport = msg.data;
+      renderReport(currentReport);
+    } else if (msg.type === 'done') {
+      addLog('分析完成！');
+      document.getElementById('progressBar').style.width = '100%';
+      if (msg.data && msg.data.notes) {
+        allNotes.length = 0;
+        document.getElementById('noteList').innerHTML = '';
+        msg.data.notes.forEach((n, i) => {
+          const note = {...n, index: i + 1};
+          allNotes.push(note);
+          renderNoteCard(note);
+        });
+      }
+      currentReport = (msg.data && msg.data.report) || currentReport;
+      renderReport(currentReport);
+      document.getElementById('results').style.display = 'block';
+      es.close(); enableBtn();
+    } else if (msg.type === 'error') {
+      addLog('错误：' + msg.data);
+      es.close(); enableBtn();
+    }
+  };
+  es.onerror = () => { addLog('连接中断'); es.close(); enableBtn(); };
+}
+
+function apiFetch(path, options) {
+  return fetch(`${API_BASE}${path}`, options);
+}
+
+function explainFetchError(error) {
+  const msg = error && error.message ? error.message : String(error);
+  if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+    return '无法连接后端服务。请确认页面地址是 http://127.0.0.1:5001/，并且 Flask 服务正在运行；如果刚启动服务，请刷新页面后重试。';
+  }
+  return msg;
+}
+
+function addLog(msg) {
+  const box = document.getElementById('logBox');
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.textContent = msg;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+
+function updateProgress(done, total) {
+  const pct = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+}
+
+// ── 渲染单条笔记卡片 ──────────────────────────────────────
+
+function renderNoteCard(note) {
+  const list = document.getElementById('noteList');
+  const noteUrl = note.url || note.link || '';
+  const card = document.createElement(noteUrl ? 'a' : 'article');
+  card.className = 'note-card';
+  if (!noteUrl) card.classList.add('note-card-disabled');
+  if (noteUrl) {
+    card.href = noteUrl;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    card.setAttribute('aria-label', `打开笔记：${note.title || '无标题'}`);
+  }
+  card.dataset.liked = parseCnNum(note.liked);
+  card.dataset.idx = note.index;
+
+  const typeBadge = note.type === 'video'
+    ? '<span class="note-type-badge badge-video">视频</span>'
+    : '<span class="note-type-badge badge-normal">图文</span>';
+  const coverUrl = note.cover_url || (Array.isArray(note.images) && note.images.length ? note.images[0] : '');
+  const cover = coverUrl
+    ? `<img src="${escapeAttr(coverUrl)}" alt="${escapeAttr(note.title || '笔记封面')}" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.add('note-thumb-empty');this.remove();">`
+    : '<span>NO COVER</span>';
+  const openHint = noteUrl ? '<span class="note-open">打开笔记 →</span>' : '<span class="note-open">暂无链接</span>';
+
+  card.innerHTML = `
+    <div class="note-thumb ${coverUrl ? '' : 'note-thumb-empty'}">
+      ${cover}
+      <div class="note-card-topline">
+        <div class="note-idx">${note.index}</div>
+        ${typeBadge}
+        ${openHint}
+      </div>
+    </div>
+    <div class="note-body">
+      <div class="note-title">${escapeHtml(note.title || '（无标题）')}</div>
+      ${note.desc ? `<div class="note-desc">${escapeHtml(note.desc)}</div>` : ''}
+    </div>
+    <div class="note-stats">
+      <div class="stat-row">赞 <strong>${escapeHtml(note.liked || '-')}</strong></div>
+      <div class="stat-row">藏 <strong>${escapeHtml(note.collected || '-')}</strong></div>
+      <div class="stat-row">评 <strong>${escapeHtml(note.comment || '-')}</strong></div>
+      <div class="note-timestamp">${formatTimestamp(note.publish_time || note.time)}</div>
+    </div>
+  `;
+  list.appendChild(card);
+}
+
+// ── 渲染 Bento Grid 报告 ────────────────────────────────────────────
+
+function renderReport(report) {
+  if (!report) return;
+  const p = report.creator_profile || {};
+  const s = report.content_summary || {};
+  const a = report.creation_advice || {};
+  const ad = report.adaptation || {};
+  const meta = report.meta || {};
+  const visual = s.visual_style || {};
+  const visualItems = visual.items || [];
+  const trackAdvice = ad.selected_track_advice || a.selected_track_rewrite || [];
+  const transformExamples = ad.transform_examples || a.transform_examples || [];
+
+  // 提取标签云数据
+  const themes = (s.themes?.items || []);
+  const styles = (s.language_style?.items || []);
+  const allTags = [...themes.map(t => t.name), ...styles.map(s => s.tag)].slice(0, 6);
+
+  // 标题模板
+  const titleTemplates = a.title_templates || [];
+
+  document.getElementById('reportWrap').innerHTML = `
+    <!-- Module 1: Profile -->
+    <div class="bento-card bento-profile">
+      <div class="card-label">01 · PROFILE</div>
+      <div class="creator-name">${escapeHtml(p.nickname || '未知')}</div>
+      <div class="creator-id">${escapeHtml(p.red_id ? `ID: ${p.red_id}` : '')}${p.ip_location ? ` · ${escapeHtml(p.ip_location)}` : ''}</div>
+      <div class="creator-bio">${escapeHtml(p.bio || '暂无简介')}</div>
+      <div class="big-metrics">
+        <div class="metric-item">
+          <div class="metric-value">${escapeHtml(p.fans || '-')}</div>
+          <div class="metric-label">粉丝体量</div>
+        </div>
+        <div class="metric-item">
+          <div class="metric-value">${escapeHtml((p.avg_interactions || {}).liked || '-')}</div>
+          <div class="metric-label">平均点赞</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Module 2: Summary -->
+    <div class="bento-card bento-summary">
+      <div class="card-label">02 · SUMMARY</div>
+      <div class="summary-content">
+        <div class="summary-left">
+          <h4>内容分布</h4>
+          <div class="distribution">
+            图文 ${(p.note_type_distribution || {})['图文'] || 0} /
+            视频 ${(p.note_type_distribution || {})['视频'] || 0}
+          </div>
+          <h4>人设定位</h4>
+          <div class="persona">${escapeHtml((s.persona || {}).value || '-')}</div>
+        </div>
+        <div class="summary-right">
+          <h4>粉丝偏好</h4>
+          <div class="fan-pref">${escapeHtml((s.fan_preference || {}).summary || '-')}</div>
+        </div>
+      </div>
+      <div class="tag-cloud">
+        ${allTags.map(tag => `<span class="tag-pill">#${escapeHtml(tag)}</span>`).join('')}
+      </div>
+    </div>
+
+    <!-- Module 3: Copywriting -->
+    <div class="bento-card bento-copywriting">
+      <div class="card-label">03 · COPYWRITING</div>
+      <div class="copy-columns">
+        <div class="copy-col">
+          <h4>爆款标题句式</h4>
+          <ul>
+            ${titleTemplates.slice(0, 3).map(t => `<li>${escapeHtml(t)} <span class="copy-icon" onclick="copyText('${escapeAttr(t)}', event)">📋</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="copy-col">
+          <h4>文案排版规范</h4>
+          <ul>
+            <li>短句为主，控制阅读节奏</li>
+            <li>善用 emoji 分层引导</li>
+            <li>重点信息前置突出</li>
+          </ul>
+        </div>
+        <div class="copy-col">
+          <h4>引流与发布</h4>
+          <ul>
+            ${(a.traffic_phrases || []).slice(0, 2).map(p => `<li>${escapeHtml(p)}</li>`).join('')}
+            <li>${escapeHtml(a.publish_time || '建议 A/B 测试最佳时段')}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Module 4: Adaptation -->
+    <div class="bento-card bento-adaptation">
+      <div class="card-label">04 · ADAPTATION</div>
+      <div class="score-display">
+        <span class="score-value">${calculateScore(ad)}</span>
+        <span class="score-label">${escapeHtml(ad.conclusion || '评估中')}</span>
+      </div>
+      <div class="track-reason">${escapeHtml(ad.track_match_reason || (meta.track_match_detail || {}).reason || '暂无赛道匹配原因')}</div>
+      <div class="lists-row">
+        <div class="list-block good">
+          <h5>✔ 应该学</h5>
+          <ul>
+            ${(ad.should_learn || []).slice(0, 3).map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="list-block bad">
+          <h5>✕ 避坑点</h5>
+          <ul>
+            ${(ad.should_avoid || []).slice(0, 3).map(item => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Extra Stats -->
+    <div class="bento-card bento-extra">
+      <div class="card-label">数据概览</div>
+      <div class="stat-row-flex">
+        <span class="stat-label">收/赞比</span>
+        <span class="stat-value">${escapeHtml((p.interaction_ratio || {}).collect_like_ratio || '-')}</span>
+      </div>
+      <div class="stat-row-flex">
+        <span class="stat-label">互动特征</span>
+        <span class="stat-value">${escapeHtml((p.interaction_ratio || {}).feature || '-')}</span>
+      </div>
+      <div class="stat-row-flex">
+        <span class="stat-label">用户赛道</span>
+        <span class="stat-value">${escapeHtml(ad.selected_track || meta.selected_track || '-')}</span>
+      </div>
+      <div class="stat-row-flex">
+        <span class="stat-label">达人赛道</span>
+        <span class="stat-value">${escapeHtml(ad.detected_creator_track || meta.inferred_track || '-')}</span>
+      </div>
+      <div class="stat-row-flex">
+        <span class="stat-label">匹配等级</span>
+        <span class="stat-value">${escapeHtml(ad.track_match || '-')}</span>
+      </div>
+      <div class="stat-row-flex">
+        <span class="stat-label">风格匹配</span>
+        <span class="stat-value">${escapeHtml(ad.style_match || '-')}</span>
+      </div>
+    </div>
+
+    <!-- Visual Analysis -->
+    <div class="bento-card bento-visual">
+      <div class="card-label">06 · VISUAL SYSTEM</div>
+      <div class="visual-summary">${escapeHtml(visual.value || '暂无视觉分析')}</div>
+      <div class="visual-grid">
+        ${renderVisualItems(visualItems)}
+      </div>
+    </div>
+
+    <!-- Track Rewrite -->
+    <div class="bento-card bento-track">
+      <div class="card-label">07 · TRACK FIT</div>
+      <div class="track-advice-list">
+        ${trackAdvice.slice(0, 4).map(item => `<div class="track-advice-item">${escapeHtml(item)}</div>`).join('')}
+        ${transformExamples.slice(0, 1).map(ex => `
+          <div class="track-advice-item">
+            <b>改造示例</b>
+            ${escapeHtml(ex.source || '')}<br>
+            ${escapeHtml(ex.target || '')}<br>
+            ${escapeHtml(ex.visual_change || '')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    ${report.llm_markdown ? `
+      <div class="bento-card bento-llm">
+        <div class="card-label">08 · QWEN DEEP REPORT</div>
+        <div class="llm-report-text">${escapeHtml(report.llm_markdown)}</div>
+      </div>
+    ` : ''}
+  `;
+
+  // 标记最热笔记
+  const topNote = allNotes.length ? allNotes.reduce((a, b) => parseCnNum(a.liked) >= parseCnNum(b.liked) ? a : b) : null;
+  if (topNote) {
+    document.querySelectorAll('.note-card').forEach(card => {
+      if (parseInt(card.dataset.idx) === topNote.index && !card.classList.contains('top-note')) {
+        card.classList.add('top-note');
+        card.insertAdjacentHTML('afterbegin', '<div class="top-label">★ 最热</div>');
+      }
+    });
+  }
+}
+
+function renderVisualItems(items) {
+  if (!items.length) {
+    return '<div class="visual-item"><b>视觉证据不足</b>当前样本图片/视频字段不足，建议重新真实爬取后再判断。</div>';
+  }
+  return items.slice(0, 4).map(item => `
+    <div class="visual-item">
+      <b>${escapeHtml(item.dimension || '视觉维度')}</b>
+      ${escapeHtml(item.finding || '')}<br>
+      证据：${escapeHtml(item.evidence || '样本不足')}<br>
+      可复用：${escapeHtml(item.reusable || '')}
+    </div>
+  `).join('');
+}
+
+function calculateScore(adaptation) {
+  // 简单的分数计算
+  const track = adaptation.track_match || '';
+  const style = adaptation.style_match || '';
+  const conclusion = adaptation.conclusion || '';
+
+  if (conclusion.includes('适合') || conclusion.includes('推荐')) return '85';
+  if (conclusion.includes('部分') || conclusion.includes('借鉴')) return '70';
+  if (conclusion.includes('不建议')) return '45';
+  return '60';
+}
+
+function copyText(text, event) {
+  event.preventDefault();
+  event.stopPropagation();
+  navigator.clipboard.writeText(text).then(() => {
+    alert('已复制到剪贴板');
+  });
+}
+
+function exportPDF() {
+  window.print();
+}
+
+function shareReport() {
+  const url = window.location.href;
+  navigator.clipboard.writeText(url).then(() => {
+    alert('链接已复制到剪贴板');
+  });
+}
+
+function renderList(items) {
+  if (!items.length) return '<span style="color:var(--border)">暂无数据</span>';
+  return `<ul class="report-list">${items.map(item => `<li>${escapeHtml(String(item))}</li>`).join('')}</ul>`;
+}
+
+function renderThemes(items) {
+  if (!items.length) return '样本主题不足';
+  return items.map(item => `#${escapeHtml(item.name)} ${escapeHtml(item.ratio)}（${escapeHtml(item.count)}次）`).join('<br>');
+}
+
+function renderStyles(items) {
+  if (!items.length) return '样本风格不足';
+  return items.map(item => `${escapeHtml(item.tag)}：${escapeHtml(item.evidence || '证据不足')}`).join('<br>');
+}
+
+function renderStructure(items) {
+  if (!items.length) return '暂无结构模板';
+  return items.map(item => `${escapeHtml(item.part)} ${escapeHtml(item.ratio)}：${escapeHtml(item.method)}`).join('<br>');
+}
+
+function renderInlineTags(items) {
+  if (!items.length) return '暂无达人标签';
+  return items.map(item => `<span class="tag-pill">${escapeHtml(item)}</span>`).join(' ');
+}
+
+// ── 工具函数 ──────────────────────────────────────────────
+
+function parseCnNum(val) {
+  if (!val || val === '-') return 0;
+  const s = String(val).trim();
+  if (s.includes('亿')) return parseFloat(s) * 1e8;
+  if (s.includes('万')) return parseFloat(s) * 1e4;
+  return parseFloat(s) || 0;
+}
+
+function avg(arr) {
+  return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0;
+}
+
+function fmtNum(n) {
+  if (n >= 10000) return (n / 10000).toFixed(1) + '万';
+  return Math.round(n).toLocaleString();
+}
+
+function formatTimestamp(timeStr) {
+  if (!timeStr) return '时间未知';
+  const date = new Date(timeStr);
+  if (isNaN(date.getTime())) return timeStr;
+
+  const now = new Date();
+  const diffMs = now - date;
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHour = Math.floor(diffMin / 60);
+  const diffDay = Math.floor(diffHour / 24);
+  const diffMonth = Math.floor(diffDay / 30);
+  const diffYear = Math.floor(diffDay / 365);
+
+  if (diffYear > 0) return `${diffYear}年前`;
+  if (diffMonth > 0) return `${diffMonth}个月前`;
+  if (diffDay > 0) return `${diffDay}天前`;
+  if (diffHour > 0) return `${diffHour}小时前`;
+  if (diffMin > 0) return `${diffMin}分钟前`;
+  return '刚刚';
+}
+
+function formatDate(timeStr) {
+  if (!timeStr) return '';
+  const date = new Date(timeStr);
+  if (isNaN(date.getTime())) return timeStr;
+  return date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-');
+}
+
+// ── 笔记筛选和排序 ──────────────────────────────────────────
+
+let currentSort = 'newest';
+let currentFilter = 'all';
+
+function sortNotes(sortType) {
+  currentSort = sortType;
+
+  // 更新按钮状态
+  document.querySelectorAll('.filter-btn[data-sort]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.sort === sortType);
+  });
+
+  // 重新渲染笔记列表
+  renderFilteredNotes();
+}
+
+function filterNotes(noteType) {
+  currentFilter = noteType;
+
+  // 更新按钮状态
+  document.querySelectorAll('.filter-btn[data-type]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.type === noteType);
+  });
+
+  // 重新渲染笔记列表
+  renderFilteredNotes();
+}
+
+function renderFilteredNotes() {
+  const list = document.getElementById('noteList');
+  list.innerHTML = '';
+
+  // 过滤
+  let filtered = allNotes.filter(note => {
+    if (currentFilter === 'all') return true;
+    return note.type === currentFilter;
+  });
+
+  // 排序
+  filtered.sort((a, b) => {
+    switch (currentSort) {
+      case 'likes':
+        return parseCnNum(b.liked) - parseCnNum(a.liked);
+      case 'collects':
+        return parseCnNum(b.collected) - parseCnNum(a.collected);
+      case 'newest':
+      default:
+        const timeA = new Date(a.publish_time || a.time || 0);
+        const timeB = new Date(b.publish_time || b.time || 0);
+        return timeB - timeA;
+    }
+  });
+
+  // 重新渲染
+  filtered.forEach(note => renderNoteCard(note));
+}
+
+// ── 时间范围选择 ────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', function() {
+  const timeOptions = document.querySelectorAll('.time-option');
+  timeOptions.forEach(option => {
+    option.addEventListener('click', function() {
+      timeOptions.forEach(opt => opt.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+});
+
+function getSelectedTimeRange() {
+  const activeOption = document.querySelector('.time-option.active');
+  return activeOption ? activeOption.dataset.value : '30';
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function escapeAttr(value) {
+  return escapeHtml(value).replace(/`/g, '&#96;');
+}
+
+// ── 历史记录 ──────────────────────────────────────────────
+
+function toggleHist() {
+  const panel = document.getElementById('hist-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) loadHistory();
+}
+
+function loadHistory() {
+  apiFetch('/api/history')
+    .then(r => r.json())
+    .then(records => {
+      const list = document.getElementById('histList');
+      if (!records.length) {
+        list.innerHTML = '<div class="hist-empty">暂无历史记录</div>';
+        return;
+      }
+      list.innerHTML = records.map(r => `
+        <div class="hist-item" onclick="loadRecord('${escapeAttr(r.id)}')">
+          <div class="hist-del" onclick="deleteRecord(event,'${escapeAttr(r.id)}')">×</div>
+          <div class="hist-author">${escapeHtml(r.author || '未知博主')}</div>
+          <div class="hist-meta">${escapeHtml(r.analyzed_at)} · ${escapeHtml(r.note_count)} 条笔记</div>
+        </div>
+      `).join('');
+    });
+}
+
+function deleteRecord(e, id) {
+  e.stopPropagation();
+  apiFetch(`/api/history/${id}`, {method: 'DELETE'})
+    .then(() => loadHistory());
+}
+
+function loadRecord(id) {
+  apiFetch(`/api/history/${id}`)
+    .then(r => r.json())
+    .then(record => {
+      if (record.error) { alert('记录不存在'); return; }
+
+      // 填入表单
+      document.getElementById('profileUrl').value = record.profile_url || '';
+      document.getElementById('trackSelect').value = record.selected_track || '';
+
+      // 重置展示区
+      allNotes.length = 0; currentReport = record.report || null;
+      document.getElementById('progress').style.display = 'none';
+      document.getElementById('noteList').innerHTML = '';
+      document.getElementById('reportWrap').innerHTML = '';
+
+      // 渲染笔记
+      (record.notes || []).forEach((n, i) => {
+        const note = {...n, index: i + 1};
+        allNotes.push(note);
+        renderNoteCard(note);
+      });
+
+      renderReport(currentReport);
+      document.getElementById('results').style.display = 'block';
+
+      // 关闭侧边栏，滚到顶部
+      document.getElementById('hist-panel').classList.remove('open');
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+}
+
+// 分析完成后刷新历史列表
+function enableBtn() {
+  document.getElementById('startBtn').disabled = false;
+  if (document.getElementById('hist-panel').classList.contains('open')) loadHistory();
+  // 刷新 toggle 按钮上的计数
+  apiFetch('/api/history').then(r => r.json()).then(records => {
+    document.getElementById('hist-toggle').textContent =
+      records.length ? `历史(${records.length})` : '历史记录';
+  }).catch(() => {});
+}
+
+// 页面加载时预拉取历史数量
+window.addEventListener('load', () => {
+  loadConstants();
+  updateEstimate();
+  apiFetch('/api/history').then(r => r.json()).then(records => {
+    if (records.length) {
+      document.getElementById('hist-toggle').textContent = `历史(${records.length})`;
+    }
+  }).catch(() => {});
+});
+</script>
+</body>
+</html>
